@@ -1,6 +1,9 @@
-import { useState, type ReactNode } from "react";
+﻿import { useEffect, useState, type ReactNode } from "react";
 import type { AppTab } from "../domain/types";
 import { useDetective } from "../store/context";
+import { getSession, signOut } from "../auth/authService";
+import type { AuthSession } from "../auth/types";
+import { AuthModal } from "./AuthModal";
 import {
   BellIcon,
   ClipboardPlusIcon,
@@ -46,6 +49,13 @@ export function Header() {
     markAllNotificationsRead,
   } = useDetective();
   const [notifOpen, setNotifOpen] = useState(false);
+  const [session, setSession] = useState<AuthSession | null>(() => getSession());
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+
+  useEffect(() => {
+    setSession(getSession());
+  }, []);
 
   const unreadCount = state.notifications.filter((n) => !n.read).length;
 
@@ -67,6 +77,16 @@ export function Header() {
     }
   };
 
+  const openAuth = (mode: "login" | "signup") => {
+    setAuthMode(mode);
+    setAuthModalOpen(true);
+  };
+
+  const handleSignOut = () => {
+    signOut();
+    setSession(null);
+  };
+
   return (
     <header className="app-header">
       <div className="app-header__inner">
@@ -82,6 +102,49 @@ export function Header() {
           </div>
 
           <div className="header-actions">
+            {session ? (
+              <>
+                <span
+                  style={{
+                    fontSize: "0.85rem",
+                    fontWeight: 600,
+                    padding: "0.25rem 0.6rem",
+                    borderRadius: "999px",
+                    background: "rgba(255,255,255,0.14)",
+                  }}
+                >
+                  {session.name}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--ghost-light btn--sm"
+                  onClick={handleSignOut}
+                  aria-label="Sign out"
+                >
+                  <span>Sign Out</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn--ghost-light btn--sm"
+                  onClick={() => openAuth("login")}
+                  aria-label="Log In"
+                >
+                  <span>Log In</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--accent btn--sm"
+                  onClick={() => openAuth("signup")}
+                  aria-label="Sign Up"
+                >
+                  <span>Sign Up</span>
+                </button>
+              </>
+            )}
+
             <button
               type="button"
               className="btn btn--accent btn--sm"
@@ -193,6 +256,13 @@ export function Header() {
           </div>
         </nav>
       </div>
+
+      <AuthModal
+        isOpen={authModalOpen}
+        initialMode={authMode}
+        onClose={() => setAuthModalOpen(false)}
+        onSuccess={(nextSession) => setSession(nextSession)}
+      />
     </header>
   );
 }
