@@ -6,6 +6,8 @@ import type {
   RecoveryStatus,
 } from "./types";
 
+export const CAMPUS_EMAIL_DOMAIN = "aurora.edu.in"; // Change this to match your campus email domain
+
 export const CATEGORIES: readonly Category[] = [
   "ID/Cards",
   "Electronics",

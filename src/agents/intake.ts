@@ -363,6 +363,7 @@ export async function runIntakeAgent(
     tags,
     status: "Reported",
     createdAt: nowIso,
+    ...(input.ownerId ? { ownerId: input.ownerId } : {}),
   };
 
   const tagParts = [

@@ -73,6 +73,7 @@ export interface Item {
   tags: Tags;
   status: RecoveryStatus;
   createdAt: string;
+  ownerId?: string;
 }
 
 export interface MatchScores {
@@ -199,6 +200,7 @@ export interface IntakeReportInput {
   location: CampusLocation;
   occurredAt: string;
   hiddenDetails: HiddenDetails;
+  ownerId?: string;
 }
 
 export interface PresetImage {
