@@ -5,11 +5,12 @@ import {
   useReducer,
   type ReactNode,
 } from "react";
-import {
-  runIntakeAgent,
-  type IntakeProgressStep,
-} from "../agents/intake";
+import type { IntakeProgressStep } from "../agents/intake";
 import { MATCHING_AGENT_NAME, runMatchingAgent } from "../agents/matching";
+import {
+  recomputeMatches,
+  submitIntakeReport,
+} from "../services/detectiveApi";
 import {
   createAuditEntry,
   createNotification,
@@ -392,13 +393,13 @@ export function DetectiveProvider({ children }: { children: ReactNode }) {
       input: IntakeReportInput,
       onProgressStep?: (step: IntakeProgressStep, index: number) => void,
     ): Promise<SubmitReportResult> => {
-      const { item, auditEntry } = await runIntakeAgent(input, {
+      const { item, auditEntry } = await submitIntakeReport(input, {
         onStep: onProgressStep,
         stepDelayMs: 400,
       });
 
       const nextItemsRaw = [item, ...state.items];
-      const nextMatches = runMatchingAgent(nextItemsRaw, state.matches);
+      const nextMatches = await recomputeMatches(nextItemsRaw, state.matches);
 
       const previousMatchIds = new Set(state.matches.map((m) => m.id));
       const newMatches = nextMatches.filter((m) => !previousMatchIds.has(m.id));
